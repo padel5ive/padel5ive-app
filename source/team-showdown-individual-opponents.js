@@ -72,10 +72,12 @@ function individualRotateOpponentDuos(fixtures) {
  });
 }
 
-function individualFindOpponentRotation(byDivision, total, globallyCounted, globallyPlayed, maxOriginal, ledger, courts) {
+function individualFindOpponentRotation(byDivision, total, globallyCounted, globallyPlayed, maxOriginal, ledger, courts, allowThird=false) {
  let best=null;
  for(const {seg,a:readyA,b:readyB,pending:available} of byDivision){
-  const ceiling=Math.max(2,maxOriginal.get(seg.id));
+  const threeCourtDivision=seg.count===8&&courts===3;
+  if(allowThird&&!threeCourtDivision)continue;
+  const ceiling=threeCourtDivision?(allowThird?3:2):Math.max(2,maxOriginal.get(seg.id));
   for(const x of readyA)for(const y of readyB){
    if(x===y)continue;
    const tryRotation=fixtures=>{
@@ -83,11 +85,11 @@ function individualFindOpponentRotation(byDivision, total, globallyCounted, glob
     let delta=0;
     for(const [key,v] of change)if(v){
      const a=Math.floor(key/total),b=key%total,previous=globallyCounted[a][b],next=previous+v;
-     if(next<0||next>ceiling)return false;
+     if(next<0||(next>ceiling&&next>previous)||(threeCourtDivision&&next===0))return false;
      delta+=individualOpponentPenalty(next)-individualOpponentPenalty(previous);
     }
-    if(delta>0)return false;
-    let price=0;
+    if(!allowThird&&delta>0)return false;
+    let price=allowThird?delta*250:0;
     for(const a of [x.a,x.a2]){
      price+=ledger.counts.A[a]**2*500;
      for(const b of [y.b,y.b2]){
@@ -99,12 +101,13 @@ function individualFindOpponentRotation(byDivision, total, globallyCounted, glob
     if(!best||price<best.price)best={fixtures,change,price};
     return true;
    };
-   // In the three-court draw, try one additional pending duo when a
-   // two-fixture swap would break coverage or create a third encounter.
-   if(!tryRotation([x,y])&&seg.count===8&&courts===3&&ceiling===2){
-    for(const z of available)if(z!==x&&z!==y&&tryRotation([x,y,z]))break;
+   // Only pending duos rotate. Teammate partnerships and live fixtures stay fixed.
+   if(!tryRotation([x,y])&&threeCourtDivision){
+    for(const z of available)if(z!==x&&z!==y&&tryRotation([x,y,z])&&!allowThird)break;
    }
   }
  }
- return best;
+ // Keep the two-encounter preference until it leaves a court without a match.
+ return best||(!allowThird&&courts===3&&byDivision.some(({seg})=>seg.count===8)
+  ?individualFindOpponentRotation(byDivision,total,globallyCounted,globallyPlayed,maxOriginal,ledger,courts,true):null);
 }

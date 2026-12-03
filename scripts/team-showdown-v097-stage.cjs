@@ -59,7 +59,13 @@ replaceEngine(`for(let i=0;i<x.length;i++){[x[i].b,y[i].b]=[y[i].b,x[i].b];[x[i]
 }`);
 
 // A pending-duo swap can fill a court or rebalance play counts. Retain the
-// planned opponent quality across those swaps while a legal fixture can run.
+// planned opponent quality first, then allow a third encounter for court rescue.
+replaceEngine(`/* Constrained court rescue v0.9.1: only when the fixed opponent draw leaves
+   physical courts idle. Swap TWO PENDING opposing duos in the SAME division,
+   preserving every A/B teammate partnership and every confirmed/LIVE fixture.
+   Refuse swaps that worsen the precomputed global opponent repetition ceiling. */`,
+ `/* Reassign only pending opponents in the same division when a court is idle.
+   Preserve each partnership and all live or completed fixtures. */`);
 replaceEngine('return {seg,a:a.slice(0,65),b:b.slice(0,65)};',
  'return {seg,a:a.slice(0,65),b:b.slice(0,65),pending:list};');
 const rescueStart='   let best=null;\n   for(const {seg,a:readyA,b:readyB}';
@@ -76,6 +82,8 @@ replaceEngine(html.slice(rescue,rescueEndIndex+rescueEnd.length),`   const best=
 replaceEngine(' const penalty=v=>v<=2?(v===0?15:0):v===3?250:v===4?1900:1900+(v-4)*(v-4)*3500;\n','');
 replaceEngine('const pen=v=>v===0?22:v===1?0:v===2?0:v===3?180:v===4?1300:1300+(v-4)*2000;',
  'const pen=individualOpponentPenalty;');
+replaceEngine('if(next<0||next>3){okay=false;break;}',
+ 'if(next<0||next>3||(seg.count===8&&s.setup.courts===3&&(next===0||(next>2&&next>old)))){okay=false;break;}');
 
 const nextMatchMonitor=fs.readFileSync('source/team-showdown-next-match.js','utf8');
 const nextMatchPanel=fs.readFileSync('source/team-showdown-next-match-panel.js','utf8');

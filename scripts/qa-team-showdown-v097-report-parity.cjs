@@ -11,7 +11,7 @@ const legacy=read('public/modes/club-match/index.html');
 const originalJS=read('public/assets/p5-showdown-results-v5514.js');
 const adaptedJS=read('public/v097/showdown-results-master.js');
 const pdf=read('public/assets/p5-direct-pdf.js');
-const routes=read('netlify.toml');
+const share=read('netlify/functions/showdown-share.mjs');
 const builtEngine=read('public/v097/showdown-engine.js');
 const sourceEngine=[...native.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
  .filter(m=>!/\bsrc\s*=/.test(m[1])&&m[2].includes('root.ClubEngine=engine')&&m[2].includes('function individualStats('));
@@ -23,6 +23,14 @@ const expected=h
  .replace('src="/assets/p5-showdown-results-v5514.js"','src="/v097/showdown-results-master.js"')
  .replace('ROUND BY ROUND · LATEST FIRST','MATCH BY MATCH · LATEST FIRST');
 assert.equal(v,expected,'Classic master result DOM/CSS/assets preserved except script URLs and accurate continuous-match caption');
+const cover='/assets/p5-team-showdown-official-results.jpg';
+for(const page of [h,v]){
+ const head=page.split('</head>')[0];
+ assert.equal(head.match(/property="og:image"/g)?.length,1,'Results must declare one primary share image');
+ assert(head.includes(`content="https://padel5ive.netlify.app${cover}" property="og:image"`),'Team Showdown result share image missing');
+ assert(head.includes('content="1200" property="og:image:width"')&&head.includes('content="630" property="og:image:height"'),'Share image dimensions missing');
+}
+assert(fs.statSync('public'+cover).size>0,'Team Showdown result share image must be published');
 assert(v.includes('MATCH BY MATCH · LATEST FIRST'),'Continuous Share Results section must show match order, not fictional rounds');
 assert(h.includes('ROUND BY ROUND · LATEST FIRST'),'Original Classic master remains unchanged');
 assert(originalJS.includes('const match=location.pathname.match(/^\\/r\\/'),'original Classic master report must remain in place');
@@ -54,8 +62,8 @@ assert(native.includes('P5DirectPDF.exportShowdown(showdownReportData())'),'Must
 assert(pdf.includes('function renderShowdown(d)')&&pdf.includes('function sdCover(d)')&&pdf.includes('function sdFinal(d,')&&pdf.includes('function sdLedger(d,'),'Canonical PDF generator must preserve cover/final/ledger');
 assert(pdf.includes('SD_MATCHES_PER_PAGE')&&pdf.includes('return Object.freeze({render,exportPDF,renderShowdown,exportShowdown});'),'PDF component from certified master');
 assert(native.includes("new URL('/ts/'+encodeURIComponent("),'Native share must publish new /ts/ result path');
-assert.equal(routes.split('to = "/results/showdown/v097/index.html"').length-1,2,'Legacy /i/ and current /ts/ must both open Classic-master page');
-assert(routes.includes('to = "/results/showdown/index.html"'),'Original /r/ master untouched');
+assert(share.includes("route === 'r' ? classicPage : teamPage"),'Legacy and current links must use their existing reports');
+for(const path of ['public/results/showdown/index.html','public/results/showdown/v097/index.html'])assert(share.includes(path));
 assert(legacy.includes('v5.5.16')&&!legacy.includes('padel5ive-team-showdown-v090-individual-lab'),'Legacy master unchanged');
 for(const [id,src] of [['engine',builtEngine],['report',adaptedJS]])new vm.Script(src,{filename:id+'.js'});
 const E={exports:{}};vm.runInNewContext(builtEngine,{module:E,console,Math,Date,Set,Map,Array,Number,JSON,Intl,Uint8Array,Uint16Array,Float64Array,Int16Array,Int32Array}, {timeout:10000,filename:'v097-master-engine.js'});

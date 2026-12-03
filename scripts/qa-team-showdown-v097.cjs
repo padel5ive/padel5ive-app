@@ -8,7 +8,7 @@ const cloud=read('public/v097/cloud-dashboard.js');
 const originalCloud=read('public/phase58/cloud-dashboard.js');
 const cloudHome=read('public/phase58/cloud-home.js');
 const history=read('public/phase57/home-session-history.js');
-const routes=read('netlify.toml'),sw=read('public/sw.js');
+const share=read('netlify/functions/showdown-share.mjs'),sw=read('public/sw.js');
 function must(s,x){assert(s.includes(x),'Missing staging marker: '+x)}
 for(const x of ['universal-continuous','p5-showdown-v090-individual','p5-direct-pdf.js',
  'function showdownReportData()','loadPublic()',"/api/results",'data-p58-cloud',
@@ -22,9 +22,8 @@ must(cloudHome,'padel5ive-team-showdown-state-v3');
 must(history,'padel5ive-team-showdown-state-v3');
 must(cloud,'padel5ive-team-showdown-v090-individual-lab');
 must(cloud,'p58-cloud-link-v097-');
-must(routes,'from = "/i/*"');
-must(routes,'from = "/ts/*"');
-must(routes,'to = "/results/showdown/v097/index.html"');
+must(share,"'/i/*'");
+must(share,"'/ts/*'");
 must(sw,"'/i/'");
 must(sw,"'/ts/'");
 must(sw,"p5-pwa-setup-prewarm-v588-1");
@@ -63,18 +62,20 @@ function checkOpponentDraw(seed, latestFirst, withLateArrival, multi=false){
     'the draw leaves this eligible pair of fixtures without a third court option');
   }
  }
- const draw=()=> {
+ const draw=(opening=false)=> {
   const sample=fixtures.filter(m=>m.division===(multi?'men':'single'));
   const encounters=Array.from({length:8},()=>Array(8).fill(0));
   for(const m of sample)for(const a of [m.a,m.a2])for(const b of [m.b,m.b2])encounters[a][b]++;
-  for(const row of encounters)assert.equal(row.filter(x=>x===1).length,2);
-  assert(encounters.flat().every(x=>x===1||x===2),'opponent draw broke its coverage or repetition limit');
+  if(opening)for(const row of encounters)assert.equal(row.filter(x=>x===1).length,2);
+  const limit=opening?2:3;
+  assert(encounters.flat().every(x=>x>=1&&x<=limit),'opponent draw broke its coverage or repetition limit');
   for(const side of ['A','B']){
    const keys=sample.map(m=>side==='A'?[m.a,m.a2].sort().join(','):[m.b,m.b2].sort().join(','));
    assert.equal(new Set(keys).size,28,'a teammate pairing was lost or repeated');
   }
+  return encounters.flat().includes(3);
  };
- draw();
+ draw(true);
  const late=withLateArrival?Array.from({length:8},(_,i)=>i).find(i=>
   !engine.liveCourts(state).some(m=>m.a===i||m.a2===i)):null;
  if(late!==null)engine.toggleArrival(state,'A',late);
@@ -131,7 +132,7 @@ function checkOpponentDraw(seed, latestFirst, withLateArrival, multi=false){
   if(i===10)assert(engine.validateSavedState(JSON.parse(JSON.stringify(state))),'active session cannot be restored');
   if(late!==null&&i===5)engine.toggleArrival(state,'A',late);
  }
- draw();
+ const usedThird=draw();
  assert(sawConditional,'test must exercise court-dependent next matches');
  assert.equal(engine.individualNextMatchMonitor(state).length,0);
  for(const m of fixtures){
@@ -139,8 +140,10 @@ function checkOpponentDraw(seed, latestFirst, withLateArrival, multi=false){
   assert.equal(m.scoreA,3);assert.equal(m.scoreB,2);
   assert.equal([m.a,m.a2,m.b,m.b2].join(','),scored.get(m.id),'a live or scored fixture was rewired');
  }
+ return usedThird;
 }
-for(const seed of [1000,2000,3000])checkOpponentDraw(seed,false,false);
+const thirdEncounterCases=[1000,2000,3000].map(seed=>checkOpponentDraw(seed,false,false));
+assert(thirdEncounterCases.some(Boolean),'8 vs 8 must exercise the third encounter fallback');
 checkOpponentDraw(1731,true,false);
 checkOpponentDraw(2700,false,true);
 checkOpponentDraw(1800,false,false,true);

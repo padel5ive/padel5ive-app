@@ -271,7 +271,7 @@
   }
   function reshuffleArrival(){if(!canReshuffle())return alertModal('Pre-Match Only','Arrival & Reshuffle is available only before the first confirmed score.');
    const off=s.roster.filter(p=>s.arrival[p.id]===false).map(p=>p.id);
-@@ -6953,26 +7037,75 @@
+@@ -6953,26 +7037,77 @@
    const before=clone(s);snapshot();
    try{let rounds;const engine=ENG[s.mode];let found=false;
     for(let attempts=0;attempts<24;attempts++){
@@ -329,8 +329,10 @@
 +  }else{
 +   const prefix=previous.slice(0,lastConfirmed+1).map(rd=>({...rd,matches:(rd.matches||[]).filter(m=>m?.confirmed||P5Availability.eligibleMatch(s,m))}));
 +   const recovery={...s,rounds:prefix,currentRound:lastConfirmed,viewRound:lastConfirmed};
-+   if(engine.dynamic){candidate=[engine.next(recovery,P5UI.statistics(recovery),random)];}
-+   else if(P5AdvancedRules.constrained(s)){
++   if(engine.dynamic){
++    // Repair the active round when it has no scores. Next builds upcoming rounds.
++    if(s.currentRound>lastConfirmed)candidate=[engine.next(recovery,P5UI.statistics(recovery),random)];
++   }else if(P5AdvancedRules.constrained(s)){
 +    const target=Math.max(1,previous.length-lastConfirmed-1);const built=prefix.slice();
 +    for(let i=0;i<target;i++){built.push(P5AdvancedRules.makeRound(recovery,built,random));}
 +    candidate=built.slice(prefix.length);
@@ -358,7 +360,7 @@
   }
   function queueParticipant(){if(s.stage!=='stage1')return toast('New participants may join during Stage 1 only.');
    const individual=ENG[s.mode].kind==='individual',names=[document.getElementById('live-add-a')?.value.trim(),...(individual?[]:[document.getElementById('live-add-b')?.value.trim()])];
-@@ -6982,13 +7115,10 @@
+@@ -6982,13 +7117,10 @@
    if(s.roster.length+(s.pendingParticipants||[]).length>=(individual?40:16))return toast('Roster maximum reached.');
    snapshot();s.pendingParticipants.push({names,...(P5Structured.is(s)?{group:document.getElementById('p5-51-live-group')?.value||'A'}:{})});s.ui.modal=null;save();render();toast(`${individual?'Player':'Pair'} queued · joins the next round.`);
   }
@@ -375,7 +377,7 @@
   function fillEmptyCourts(){
    if(!['fp-americano','individual-americano'].includes(s.mode)||P5AdvancedRules.constrained(s)||s.stage!=='stage1'||s.rounds[s.currentRound]?.balancing)return;
    if(s.viewRound!==s.currentRound){s.viewRound=s.currentRound;if(!(forceAdvance&&flexibleRoundScoring(s))){render();return;}}
-@@ -7000,6 +7130,22 @@
+@@ -7000,6 +7132,22 @@
     save();render();toast(`${added} extended match${added===1?'':'es'} added to available court${added===1?'':'s'} in Round ${s.currentRound+1}.`);
    }catch(e){s=before;undo.pop();save();render();return alertModal('Unable to Fill Court',e.message);}
   }
@@ -398,7 +400,7 @@
   /* P5-PR29-PROTECTED-COURT-RESCHEDULING */
   function p5ProtectedCourtReschedule(state,random){
    const start=arguments.length>2&&Number.isInteger(arguments[2])?arguments[2]:state.currentRound+1,original=state.rounds,limit=state.courts,todo=[];
-@@ -7020,7 +7166,7 @@
+@@ -7020,7 +7168,7 @@
     const chosen=[],used=new Set();
     let futureOpen=0;for(let r=i+1;r<=lastLocked;r++)if(!locked.has(r))futureOpen++;
     const available=Math.floor(ids.filter(id=>!(state.sitout||[]).includes(id)).length/((state.mode==="individual-americano"||state.mode==="structured-americano")?4:2));
@@ -407,7 +409,7 @@
     while(chosen.length<cap&&todo.length){
      let pick=-1,best=Infinity;
      for(let j=0;j<todo.length;j++){
-@@ -7063,11 +7209,12 @@
+@@ -7063,11 +7211,12 @@
     return true;
    }catch(error){s=before;undo.pop();save();render();alertModal("Unable to Add Extra Round",error.message);return false;}
   }
@@ -421,7 +423,7 @@
     const last=s.rounds.length-1;
     if(s.viewRound<last){s.viewRound++;render();return;}
     return p5AppendExtendedRound();
-@@ -7096,7 +7243,7 @@
+@@ -7096,7 +7245,7 @@
     }
     P5Structured.validate(s);
     if(changedRoster&&!ENG[s.mode].dynamic){
@@ -430,7 +432,7 @@
      else{
       if(s.rounds.slice(s.currentRound+1).some(rd=>(rd.matches||[]).some(m=>m?.confirmed||m?.score!=null)))
        throw Error("Protected future scores prevent roster-based schedule rebuild.");
-@@ -7124,7 +7271,7 @@
+@@ -7124,7 +7273,7 @@
     s.currentRound++;s.viewRound=s.currentRound;
     {
      // Arrival is a one-round exception, never a permanent Sit Out flag.
@@ -439,7 +441,7 @@
      // Before entering the final partial RR round, populate free courts with
      // carefully scored extended fixtures. Leave canonical RR fixtures intact.
      if(!P5AdvancedRules.constrained(s)&&s.currentRound===s.rounds.length-1&&!s.rounds[s.currentRound]?.balancing){if(s.mode==='fp-americano')P5Recovery.fillVacantFP(s,s.currentRound,random);else if(s.mode==='individual-americano')P5Recovery.fillVacantIndividual(s,s.currentRound,random);}
-@@ -7160,7 +7307,7 @@
+@@ -7160,7 +7309,7 @@
     for(const rd of plan.rounds){
      P5EngineRegistry.validateFreshRound(rd,prefix,s);prefix.push(rd);
     }
@@ -448,7 +450,7 @@
     s.ui.stageTab='stage1';s.ui.modal=null;closeMenu();
     logAction(`Match Balancing scheduled · ${plan.matches} matches · ${plan.rounds.length} rounds · G gap ${plan.gap} → ${plan.projectedGap}`);
     if(!save())throw Error('Local storage full. Export Backup JSON before adding matches.');
-@@ -7227,7 +7374,7 @@
+@@ -7227,7 +7376,7 @@
     if(boundary>=s.rounds.length){s.pendingCourts=null;return false;}
     s.courts=requested;
     s.currentRound=boundary;
@@ -457,7 +459,7 @@
     P5EngineRegistry.validateSchedule(s.rounds,s);
     s.pendingCourts=null;
     logAction("Court capacity automatically updated · "+requested+" courts · future schedule from Round "+(boundary+1));
-@@ -7278,7 +7425,7 @@
+@@ -7278,7 +7427,7 @@
     P5EngineRegistry.validateSchedule(fresh,{...clean,courts:s.courts,roster:s.roster});
     s.rounds=fresh;s.seed=seed;s.currentRound=0;s.viewRound=0;
     s.stage='stage1';s.ko=null;s.qualification=null;s.koFormat='';s.koMatchFormat='';s.koFinalFormat='';
@@ -466,7 +468,7 @@
     s.pendingParticipants=[];s.pendingCourts=null;s.pendingAdd=false;
     s.initialSchedule=clone(fresh);s.initialCourts=s.courts;
     s.ui.stageTab='stage1';s.ui.menuOpen=false;s.ui.submenus=[];
-@@ -7367,9 +7514,10 @@
+@@ -7367,9 +7516,10 @@
     case 'arrival-reshuffle':reshuffleArrival();break;
     case 'sitout-toggle':sitoutToggle(+el.dataset.id);break;
     case 'score':scoreModal(el.dataset.match,el.dataset.ko==='1',scoreSide);break;
@@ -478,7 +480,7 @@
     case 'next-round':nextRound();break;
     case 'advance-schedule':nextRound(true);break;
     case 'fill-empty-court':fillEmptyCourts();break;
-@@ -7409,12 +7557,12 @@
+@@ -7409,12 +7559,12 @@
     case 'manage-players':s.ui.modal={type:'roster',title:'MANAGE PLAYERS'};render();break;
     case 'manage-courts':s.ui.modal={type:'courts',title:'MANAGE COURTS'};render();break;
     case 'back-roster':s.ui.modal={type:'roster',title:'MANAGE PLAYERS'};render();break;
@@ -494,7 +496,7 @@
      for(const d of drafts){const input=document.querySelector('[data-rename-id="'+id+'"][data-rename-slot="'+d.slot+'"]');if(input)input.value=d.value;}
     }break;
     case 'edit-names':s.ui.modal={type:'names',title:'Edit Player Names'};render();break;
-@@ -7473,14 +7621,17 @@
+@@ -7473,14 +7623,17 @@
    const replacements=new Map(fields.map(x=>[x.dataset.renameId+':'+x.dataset.renameSlot,x.value.trim()]));
    const all=s.roster.flatMap(p=>p.names.map((n,i)=>replacements.has(p.id+':'+i)?replacements.get(p.id+':'+i):n.trim()));
    if(all.some(x=>!x)||new Set(all.map(x=>x.toLocaleLowerCase())).size!==all.length)return toast('Player names must be nonempty and unique');
@@ -520,7 +522,7 @@
   function systemCheck(){
    const results=[];const ok=(label,fn)=>{try{fn();results.push('PASS · '+label);}catch(e){results.push('REVIEW · '+label+' — '+e.message);}};
    ok('Engine Contract',()=>{P5EngineRegistry.meta(s.mode);});
-@@ -7547,7 +7698,7 @@
+@@ -7547,7 +7700,7 @@
    const individual=P5EngineRegistry.meta(x.mode).kind==='individual',unique=new Set();
    for(const person of x.roster){if(!Number.isSafeInteger(person?.id)||person.id<1||unique.has(person.id)||!Array.isArray(person.names)||person.names.length!==(individual?1:2)||person.names.some(n=>typeof n!=='string'||n.length>100))throw Error('Invalid backup participants');unique.add(person.id);}
    if(x.rules)P5AdvancedRules.validate(x);if(P5Structured.is(x))P5Structured.validate(x,false);
@@ -529,7 +531,7 @@
    if(x.stage==='stage1'&&(!Number.isInteger(x.currentRound)||x.currentRound<0||x.currentRound>=x.rounds.length))throw Error('Invalid active round');
    if(['ko','champion'].includes(x.stage)&&(!x.ko||typeof x.ko!=='object'||Array.isArray(x.ko)))throw Error('Missing Knockout results');
    return true;
-@@ -7558,14 +7709,14 @@
+@@ -7558,14 +7711,14 @@
     modal('confirm','Restore Backup?','The active tournament will be archived before restoring this backup. Historical scores will be preserved.',()=>{
      if(!archiveActive())return alertModal('Storage Full','Unable to preserve your current session. Export a backup first.');
      const previous=clone(s),oldUndo=undo,oldRedo=redo;
@@ -546,7 +548,7 @@
      const summary=document.querySelector('.p5-51-summary');if(summary){const counts={A:0,B:0};s.roster.forEach(p=>{if(p.group in counts)counts[p.group]++;});
       const A=document.getElementById('p5-51-label-a')?.value.trim()||'Group A',B=document.getElementById('p5-51-label-b')?.value.trim()||'Group B';
       if(summary.children[0])summary.children[0].textContent=`${A} · ${counts.A} players`;
-@@ -7574,6 +7725,7 @@
+@@ -7574,6 +7727,7 @@
     }if(e.target.id==='p5-roster-search'){const q=e.target.value.trim().toLocaleLowerCase();for(const b of document.querySelectorAll('.p5-b31-roster-item'))b.hidden=!b.dataset.rosterSearch.includes(q);}});
    document.addEventListener('toggle',e=>{if(e.target.matches?.('.p5-v24-arrival'))s.ui.arrivalOpen=e.target.open;else if(e.target.matches?.('[data-menu-key]'))s.ui.menuOpen=e.target.open;else if(e.target.matches?.('[data-submenu]')){const key=e.target.dataset.submenu;let list=new Set(s.ui.submenus);e.target.open?list.add(key):list.delete(key);s.ui.submenus=[...list];}},true);
    document.addEventListener('change',e=>{
@@ -554,7 +556,7 @@
     if(e.target.id==='restore-input')restoreFile(e.target.files?.[0]);
     if(e.target.id==='setup-game'){$('setup-pairing').value='';syncSetup();}
     if(['setup-pairing','setup-courts','setup-format','setup-date','setup-time'].includes(e.target.id))syncSetup();
-@@ -7884,4 +8036,176 @@
+@@ -7884,4 +8038,176 @@
  <script defer src="/phase586/dashboard-fixed-backdrop-v586.js"></script>
  <script defer src="/assets/p5-smart-player-input-v5812.js"></script>
  <script defer src="/phase5814/view-only-v5814.js?v=5830.1"></script>

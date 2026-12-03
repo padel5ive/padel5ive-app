@@ -1103,6 +1103,76 @@ async function main(){
 
  }
 
+ // Reproduce the 25-player Round 4 to Round 5 court increase.
+ const beforeCourtIncrease=await val('localStorage.getItem(P5App.key)');
+ await size(1180,820);
+ await val('('+function(){
+  const s=P5App.getState(),mode='individual-mexicano';
+  const roster=Array.from({length:25},(_,i)=>({id:i+1,names:['Court QA Player '+(i+1)]}));
+  Object.assign(s,{stage:'stage1',mode,matchFlow:'rounds',continuous:null,session:'Mexicano Court Increase QA',roster,
+   nextId:26,courts:3,initialCourts:3,currentRound:0,viewRound:0,rounds:[],ko:null,qualification:null,
+   pendingCourts:null,pendingParticipants:[],needsAvailabilityRebuild:false,rules:P5AdvancedRules.blank(),matchFormat:'total5',
+   seed:12345,rankingSeed:12345,
+   availabilityById:Object.fromEntries(roster.map(p=>[p.id,P5Availability.ACTIVE])),
+   ui:{...s.ui,modal:null,menuOpen:false,submenus:[],fullSchedule:false,p5Pr36View:'rounds'}});
+  P5Availability.sync(s);
+  const engine=P5EngineRegistry.engine(mode);
+  for(let i=0;i<4;i++){
+   const round=engine.next(s,P5UI.statistics(s),()=>0.37);
+   if(i<3)for(const match of round.matches){match.score=[3,2];match.confirmed=true;}
+   s.rounds.push(round);
+   s.currentRound=s.viewRound=i;
+  }
+  s.initialSchedule=[s.rounds[0]];
+  localStorage.setItem(P5App.key,JSON.stringify(s));
+  location.reload();
+ }.toString()+')()');
+ const courtIncreaseReady=()=>val('document.readyState==="complete"&&P5App.getState().session==="Mexicano Court Increase QA"');
+ await until(courtIncreaseReady,'25-player Mexicano Round 4');
+ const roundFour=(await state()).rounds[3].matches;
+ assert.equal(roundFour.length,3);
+ for(const match of roundFour)await confirmManagementScore(match.id,'rounds');
+ const scoredRounds=(await state()).rounds;
+ assert.equal(scoredRounds.length,4);
+ assert(scoredRounds[3].matches.every(m=>m.confirmed));
+ const playing=new Set(roundFour.flatMap(m=>m.teams.flat()));
+ const resting=(await state()).roster.find(p=>!playing.has(p.id));
+ for(const [choice,status] of [[sitout,'SIT_OUT'],[active,'ACTIVE']]){
+  await openResource('manage-players');
+  await tap('.p5-b31-roster-list [data-act="manage-participant"][data-id="'+resting.id+'"]');
+  await tap(choice);
+  await tap(save);
+  await until(async()=>!(await isModal()),'saved participation after Round 4');
+  const updated=await state();
+  assert.equal(updated.availabilityById[resting.id],status);
+  assert.deepEqual(updated.rounds,scoredRounds,'Availability edits leave Round 5 generation to Next');
+ }
+
+ // Older saves can contain a Round 5 preview built at the previous capacity.
+ await val('('+function(){
+  const s=P5App.getState(),engine=P5EngineRegistry.engine(s.mode);
+  s.rounds.push(engine.next(s,P5UI.statistics(s),()=>0.37));
+  localStorage.setItem(P5App.key,JSON.stringify(s));
+  window.p5BeforeCourtIncreaseReload=true;
+  location.reload();
+ }.toString()+')()');
+ await until(async()=>await courtIncreaseReady()&&await val('!window.p5BeforeCourtIncreaseReload&&P5App.getState().rounds[4]?.matches.length===3'),'legacy Round 5 preview');
+ await requestCourts(4);
+ const pending=(await state());
+ assert.equal(pending.pendingCourts,4);
+ assert.equal(pending.currentRound,3);
+ await tap('[data-act="next-round"]');
+ const updated=(await state());
+ assert.equal(updated.currentRound,4);
+ assert.equal(updated.courts,4);
+ assert.equal(updated.pendingCourts,null);
+ assert.deepEqual(updated.rounds.slice(0,4),scoredRounds,'Round 1–4 scores and fixtures are preserved');
+ assert.deepEqual(updated.rounds[4].matches.map(m=>m.court),[1,2,3,4],'The first Next builds four matches');
+ assert.equal(new Set(updated.rounds[4].matches.flatMap(m=>m.teams.flat())).size,16);
+ console.log('PASS 25-player Mexicano: first Next after Round 4 applies 3 → 4 courts, including saved previews');
+ await val(`(()=>{localStorage.setItem(P5App.key,${JSON.stringify(beforeCourtIncrease)});location.reload();})()`);
+ await until(()=>val('document.readyState==="complete"&&P5App.getState().session==="Resource QA"'),'restore the preceding test session');
+
  // Resume a pre-upgrade completed Continuous session with no saved Next Cycle state.
  for(const mode of ['structured-americano','individual-americano']){
   const startingCycle=await val('('+function(mode){

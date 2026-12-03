@@ -14,11 +14,28 @@ const individualThreeCourtDraw = [
  [[1,7,2,3]]
 ];
 
+// The single-division draw gives every compatible pair of fixtures a third
+// compatible fixture. Each group is conflict-free, with all partnerships
+// used once and each opponent encountered once or twice.
+const individualSingleThreeCourtDraw = [
+ [[3,5,2,6],[2,4,0,5],[1,7,1,7]],
+ [[6,7,2,5],[1,4,4,6],[2,3,3,7]],
+ [[1,5,3,5],[0,2,1,2],[3,7,0,4]],
+ [[0,7,3,6],[1,6,0,2],[2,5,4,7]],
+ [[3,4,1,5],[2,7,0,6],[0,6,3,4]],
+ [[2,6,1,6],[5,7,4,5],[0,4,2,7]],
+ [[0,1,5,7],[4,5,2,3],[3,6,1,4]],
+ [[0,5,0,1],[4,6,6,7],[1,2,2,4]],
+ [[0,3,5,6],[4,7,1,3],[5,6,0,7]],
+ [[1,3,0,3]]
+];
+
 function individualBuildThreeCourtDraw(start, division, rnd) {
  const players = Array.from({length:8}, (_, i) => start + i);
  const sideA = individualShuffle(players.slice(), rnd);
  const sideB = individualShuffle(players.slice(), rnd);
- return individualThreeCourtDraw.flatMap((round, i) => round.map(([x,y,u,v]) => {
+ const draw = division === 'single' ? individualSingleThreeCourtDraw : individualThreeCourtDraw;
+ return draw.flatMap((round, i) => round.map(([x,y,u,v]) => {
   const a = Math.min(sideA[x], sideA[y]), a2 = Math.max(sideA[x], sideA[y]);
   const b = Math.min(sideB[u], sideB[v]), b2 = Math.max(sideB[u], sideB[v]);
   return {id:`ia-${division}-${a}-${a2}`, a, a2, b, b2, division,

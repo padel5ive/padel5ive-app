@@ -53,6 +53,16 @@ function checkOpponentDraw(seed, latestFirst, withLateArrival, multi=false){
  const fixtures=engine.matchPool(state);
  assert.equal(fixtures.length,expectedMatches);
  assert.equal(engine.liveCourts(state).length,3,'opening did not fill all three courts');
+ if(!multi){
+  const players=m=>['A'+m.a,'A'+m.a2,'B'+m.b,'B'+m.b2];
+  const disjoint=(a,b)=>players(a).every(id=>!players(b).includes(id));
+  for(const [i,first] of fixtures.entries())for(const second of fixtures.slice(i+1)){
+   const compatible=disjoint(first,second);
+   if(first.plannedRound===second.plannedRound)assert(compatible,'planned group contains overlapping fixtures');
+   if(compatible)assert(fixtures.some(third=>disjoint(first,third)&&disjoint(second,third)),
+    'the draw leaves this eligible pair of fixtures without a third court option');
+  }
+ }
  const draw=()=> {
   const sample=fixtures.filter(m=>m.division===(multi?'men':'single'));
   const encounters=Array.from({length:8},()=>Array(8).fill(0));

@@ -70,6 +70,13 @@ const branch=[
 '     s.rounds=prefix.concat(optimized);',
 '    }',
 '   }',
+'   if(ENG[s.mode].dynamic&&s.currentRound+1<s.rounds.length){',
+'    // Build the next Mexicano round with the latest court and player settings.',
+'    const nextIndex=s.currentRound+1;',
+'    const protectedFuture=s.rounds.slice(nextIndex).some(rd=>',
+'     rd.balancing||(rd.matches||[]).some(m=>m?.confirmed||m?.score!=null||m?.skipped));',
+'    if(!protectedFuture)s.rounds=s.rounds.slice(0,nextIndex);',
+'   }',
 ''].join("\n");
 src=src.slice(0,start)+branch+src.slice(end);
 replace("if(s.stage==='stage1'&&!currentDone())return alertModal('Finish Round First','Complete all scores in the active round before changing courts.');","// Stage 1 court changes can be queued before the current round is finished.");

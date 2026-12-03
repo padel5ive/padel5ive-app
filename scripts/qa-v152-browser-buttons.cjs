@@ -1393,6 +1393,39 @@ async function main(){
   }
   console.log('PASS Team Showdown '+mode+' score picker, review and save');
  }
+ const clinched = await val('('+function(key){
+  const e=ClubEngine,s=e.newState(),n=8;
+  Object.assign(s.setup,{competitionFormat:'individual',individualDivision:'single',
+   individualCounts:{single:n},pairs:n,courts:3,clubs:{A:'Team A',B:'Team B'},format:'total5'});
+  for(const side of ['A','B'])s.roster[side]=Array.from({length:n},(_,i)=>({players:[{id:side+i,name:side+i}]}));
+  e.createMatches(s);
+  for(let i=0;i<15;i++)e.assignCourtResult(s,e.liveCourts(s)[0].id,3,2);
+  localStorage.setItem(key,JSON.stringify(s));window.p5BeforeScoreReload=true;location.reload();
+  return {winner:e.stage1Clinch(s).winner,live:e.liveCourts(s).length};
+ }.toString()+')('+JSON.stringify(showdownKey)+')');
+ assert.equal(clinched.winner,'A');assert(clinched.live>0);
+ const finishStage1='.stage1-finish-actions [data-action="finish-stage1"]';
+ await until(()=>val('!window.p5BeforeScoreReload&&!!document.querySelector(".p5-insight-clinch")'),'restored clinched 8 vs 8');
+ const originalClinched=await val('localStorage.getItem('+JSON.stringify(showdownKey)+')');
+ await tap('.stage1-finish-actions [data-action="choose-stage2"]');
+ await tap('#confirmApprove');
+ const duelSetup=await val('JSON.parse(localStorage.getItem('+JSON.stringify(showdownKey)+'))');
+ assert.equal(duelSetup.stage,'stage2choice');assert(duelSetup.stage1Closed);
+ await val('localStorage.setItem('+[showdownKey,originalClinched].map(JSON.stringify).join(',')+');window.p5BeforeScoreReload=true;location.reload()');
+ await until(()=>val('!window.p5BeforeScoreReload&&!!document.querySelector(".p5-insight-clinch")'),'clinched session for tournament finish');
+ await tap(finishStage1);
+ assert.match(await val('document.querySelector("#confirmMessage").textContent'),/13 remaining fixtures.*NOT PLAYED/);
+ await tap('#confirmCancel');
+ await tap(finishStage1);
+ await tap('#confirmApprove');
+ const finished=await val('('+function(key){
+  const s=JSON.parse(localStorage.getItem(key)),e=ClubEngine;
+  return {stage:s.stage,finalized:s.finalized,champion:e.verdict(s).champion,
+   wins:e.stage1Stats(s).team.A.w,live:e.liveCourts(s).length};
+ }.toString()+')('+JSON.stringify(showdownKey)+')');
+ assert.deepEqual(finished,{stage:'finished',finalized:true,champion:'A',wins:15,live:0});
+ console.log('PASS Team Showdown 8 vs 8 clinched Stage 1 finish and confirmed-score preservation');
+
  // Stage 2 requires a tiebreak winner on even totals. Stage 3 uses a First-to pick.
  for(const kind of ['duel','final']){
   const matchId=await val('('+function(kind,key){

@@ -84,6 +84,26 @@ replaceEngine('return {individualMode,individualSegments,',
 replaceEngine('function prepareNextMatchHTML(){',
  nextMatchPanel+'\nfunction prepareNextMatchHTML(){\n if(individualActive())return individualPrepareNextMatchHTML();');
 
+// The advisor only offers scheduled finishes. Once the winner is certain,
+// give the moderator direct access to the existing confirmed finish action.
+replaceEngine(" const early=individualActive()&&!state.stage1Closed&&!st.complete;",
+ " const early=individualActive()&&!state.stage1Closed&&!st.complete;\n const clinched=early&&E.stage1Clinch(state).winner;");
+replaceEngine("${early?'Review Early Finish':'Finish Tournament After Stage 1'}</button><button",
+ "${early?'Review Early Finish':'Finish Tournament After Stage 1'}</button>${clinched?'<button type=\"button\" data-action=\"finish-stage1\">Finish Stage 1</button>':''}<button");
+replaceEngine("${early?'review-early-finish':'choose-stage2'}\" ${early?'data-value=\"duel\"':''}",
+ "${early&&!clinched?'review-early-finish':'choose-stage2'}\" ${early&&!clinched?'data-value=\"duel\"':''}");
+replaceEngine('fixture${remaining===1?\'\':\'s\'} remaining · No automatic Stage 1 finish',
+ "fixture${remaining===1?'':'s'} remaining${individualActive()&&!st.complete?' · Finish Stage 1 is available':''}");
+replaceEngine(' const courtMap=new Map(cs.live.map(m=>[m.court,m]));',
+ ` const courtMap=new Map(cs.live.map(m=>[m.court,m]));
+ const individualCourtWait=state.equalization?.status==='running'&&state.equalization.mode==='live-only'
+  ? 'Finishing live matches only'
+  : cs.live.length?'Waiting for a legal lineup':'Check player availability';`);
+replaceEngine("waveMode?'Finding next eligible match':individualActive()?'Waiting for eligible players':'Waiting for eligible pairs'",
+ "individualActive()?individualCourtWait:'Waiting for eligible pairs'");
+replaceEngine("individualActive()?'No player can occupy two courts':'No two courts may share a pair'",
+ "individualActive()?'Courts refill after score confirmation when a legal lineup is ready':'No two courts may share a pair'");
+
 const menu='<details class="mc32-advanced"><summary>Advanced Settings';
 const session='<details class="mc32-advanced"><summary>Session Management</summary><div class="mc32-advanced-body"><button type="button" data-p58-cloud class="p58-menu-action">CLOUD SESSION</button></div></details>\n';
 if(html.split(menu).length!==2)throw Error('v097 native menu drift');

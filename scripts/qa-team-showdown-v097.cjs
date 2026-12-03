@@ -107,6 +107,11 @@ function checkOpponentDraw(seed, latestFirst, withLateArrival, multi=false){
   const eligible=engine.pendingMatches(state).filter(m=>[
    ...[m.a,m.a2].map(i=>['A',i]), ...[m.b,m.b2].map(i=>['B',i])
   ].every(([side,i])=>state.arrival[side][i]!==false&&!state.sitOut[side][i]));
+  if(live.length<state.setup.courts){
+   assert(!eligible.some(m=>live.every(other=>
+    [m.a,m.a2].every(i=>i!==other.a&&i!==other.a2)&&[m.b,m.b2].every(i=>i!==other.b&&i!==other.b2)
+   )),'court stayed free with an eligible scheduled lineup');
+  }
   const near=monitor.filter(m=>m.finishingCourts.length);
   const onDeck=monitor.slice(near.length);
   assert.equal(near.length,Math.min(2,new Set([...expected.keys()].map(key=>key.split(':')[0])).size));

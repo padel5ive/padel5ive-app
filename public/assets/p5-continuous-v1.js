@@ -133,6 +133,19 @@
   return Boolean(c&&c.queue.length===0&&active(s).length===0&&c.scheduled===c.total);
  }
 
+ function returnActiveToQueue(s){
+  const c=s.continuous,running=new Set(active(s));
+  if(!running.size)return;
+  const fixtures=[...running].map(m=>({
+   key:m.fixtureKey,teams:(m.originalTeams||m.teams).map(team=>team.slice())
+  }));
+  c.queue.unshift(...fixtures);
+  c.scheduled-=fixtures.length;
+  s.rounds=s.rounds.map(r=>({...r,matches:r.matches.map(m=>running.has(m)?null:m)}))
+   .filter(r=>r.matches.some(Boolean)).map((r,index)=>({...r,index}));
+  s.currentRound=s.viewRound=Math.max(0,s.rounds.length-1);
+ }
+
  // Preserves prior cycles and score history. Only the never-scored current
  // cycle may be reshuffled; its fixtures are retained, never regenerated.
  function reshuffleOpening(s,random=Math.random){
@@ -170,5 +183,5 @@
     total:c.total,scheduled:c.scheduled,remaining:c.queue.length,inProgress:live.length,completed:all.filter(m=>m.confirmed).length,
     cycle:c.cycle,paused:!!c.paused,fullCycleDone:complete(s)};
  }
- root.P5Continuous=Object.freeze({create,dispatch,preview,active,count,complete,nextCycle,addParticipants,reshuffleOpening,verify,pairKey,busyIds:s=>usedIds(active(s))});
+ root.P5Continuous=Object.freeze({create,dispatch,preview,active,count,complete,returnActiveToQueue,nextCycle,addParticipants,reshuffleOpening,verify,pairKey,busyIds:s=>usedIds(active(s))});
 })(typeof window!=='undefined'?window:globalThis);

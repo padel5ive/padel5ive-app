@@ -7,6 +7,23 @@ assert(C);
 function make(n,c,mode='fp-americano'){
  return {mode,courts:c,roster:Array.from({length:n},(_,i)=>({id:i+1,names:['P'+(i+1)]})),rounds:[],sitout:[],currentRound:0,viewRound:0};
 }
+{
+ const s=make(8,3);C.create(s,[]);
+ for(let i=0;i<16;i++){
+  const match=C.active(s)[0];match.score=[4,2];match.confirmed=true;C.dispatch(s);
+ }
+ const live=C.active(s).map(m=>m.fixtureKey);
+ assert.equal(live.length,3);
+ const scored=JSON.stringify(s.rounds.flatMap(r=>r.matches).filter(m=>m?.confirmed));
+ s.continuous.paused=true;C.returnActiveToQueue(s);
+ assert.equal(C.active(s).length,0);
+ assert.equal(s.continuous.queue.length,12);
+ assert.equal(s.continuous.scheduled,16);
+ assert(live.every(key=>s.continuous.queue.some(f=>f.key===key)));
+ assert.equal(JSON.stringify(s.rounds.flatMap(r=>r.matches).filter(m=>m?.confirmed)),scored);
+ s.continuous.paused=false;assert.equal(C.dispatch(s),3);
+ assert(C.verify(s).valid);
+}
 function playCycle(n,c){
  const s=make(n,c);C.create(s,[]);
  const initial=C.verify(s);assert(initial.valid,'initial dispatch valid');

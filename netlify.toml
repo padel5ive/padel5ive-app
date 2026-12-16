@@ -68,3 +68,9 @@
     "netlify/assets/LiberationSans-Bold.ttf",
     "netlify/assets/LiberationSans-LICENSE.txt"
   ]
+
+[[redirects]]
+  from = "/api/account"
+  to = "/.netlify/functions/account"
+  status = 200
+  force = true

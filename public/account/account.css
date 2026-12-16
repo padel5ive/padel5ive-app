@@ -1,0 +1,140 @@
+/* Account surfaces use the master navy and brass. */
+html.f-pending body>#portal,body.f-signing #portal,body.f-signing #p54-workspace,body.f-signing .f-profile,body.p54-active .f-profile{visibility:hidden!important;pointer-events:none!important}
+body.f-signing{overflow:hidden!important;background:#081622!important}
+.five,.five *{box-sizing:border-box}
+.five{--gold:#e5c499;--white:#f8f4ed;--pale:#b7c4cd;--muted:#9cadba;--hair:rgba(196,211,226,.18);--navy:#081521;color:var(--white);font:400 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;text-align:left;-webkit-font-smoothing:antialiased;color-scheme:dark}
+.five :where(p,small,b,h1,h2,em,span,label,form,strong){margin:0;padding:0;letter-spacing:inherit;color:inherit;font:inherit}
+.five button,button.five{background:none;color:inherit;border:0;box-shadow:none;outline-offset:4px;font:inherit;text-transform:none;letter-spacing:0;min-height:0;min-width:0;width:auto;height:auto;cursor:pointer;padding:0;margin:0;border-radius:0;-webkit-tap-highlight-color:transparent;transition:color .18s,background .18s,opacity .18s,filter .18s}
+.five button:disabled,button.five:disabled{opacity:.56;cursor:wait}
+.five :focus-visible,button.five:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.five [hidden],.five[hidden]{display:none!important}
+.five svg{flex-shrink:0;display:block}
+.five .f-cap,.five .f-kicker{font-size:12px;line-height:1.35;font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:var(--gold)}
+.f-entry{position:fixed;z-index:2147483200;inset:0;display:grid;grid-template-columns:55% 1fr;isolation:isolate;overflow:auto;overscroll-behavior:contain;background:#091621}
+.f-entry .f-photo{position:relative;min-height:100%;background:linear-gradient(180deg,#04101db3,transparent 30%,transparent 68%,#04101dcf),url('/phase585/home-venue-user-refined-hd.webp') center 40%/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(40px,7.2vh,85px) 10px clamp(30px,5vh,60px);border-right:1px solid #dfbc8d45}
+.f-word{display:grid;gap:10px;justify-items:center}
+.f-word img{width:clamp(196px,18vw,276px);display:block}
+.f-word span,.f-photo p{font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.37em;text-transform:uppercase;color:#f8e7ca;text-shadow:0 1px 8px #06111a}
+.f-photo p{letter-spacing:.27em;color:#e0deda;text-align:center}
+.f-photo p b{font-weight:700;color:var(--gold)}
+.f-right{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 10% 0%,#2532406b 0%,transparent 72%),#0a1622;min-height:min-content;padding:52px clamp(36px,5.3vw,110px)}
+.f-sign{width:100%;max-width:400px}
+.f-sign .f-kicker{display:flex;align-items:center;gap:12px;font-size:12px}
+.f-kicker i{width:26px;height:1px;background:#d7ad7e}
+.f-kicker span{font-weight:500;color:#a7b4c0;letter-spacing:.12em;border-left:1px solid #6c7681;padding-left:12px}
+.five.f-entry h1,.five.f-dialog h2{font:400 clamp(42px,3.8vw,62px)/1.12 Georgia,'Times New Roman',serif;letter-spacing:-.035em;color:#fffaf1;text-transform:none;margin:20px 0 10px}
+.f-sign p.f-sub{color:var(--pale);font-size:16px;line-height:1.5;text-wrap:pretty}
+.f-sign form{margin:clamp(24px,4.3vh,45px) 0 0}
+.five label.f-field{display:block;color:#dce2e8;font-size:14px;font-weight:500;line-height:1.35;margin:0 0 20px}
+.f-field span{display:block;position:relative}
+.five .f-field input{box-sizing:border-box;display:block;width:100%;height:52px;border:1px solid #3b4957;background-color:#091520cc;color:white;letter-spacing:0;font:400 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:0 15px;border-radius:8px;margin:9px 0 0;outline:none;transition:border .2s,box-shadow .2s;box-shadow:none;text-transform:none;-webkit-appearance:none}
+.five .f-field span input{padding-right:54px}
+.five .f-field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d5aa7d12}
+.five .f-field input::placeholder{color:#8b9aa8}
+.five .f-field span button{position:absolute;right:0;top:0;width:50px;height:100%;display:grid;place-items:center;color:#a6b7c6}
+.five .f-action{min-height:48px;padding:11px 16px;width:100%;font-size:15px;font-weight:600;line-height:1.3;text-align:center;border-radius:8px}
+.five .f-primary{background:linear-gradient(105deg,#efd2ab,#dfb887 88%);color:#0e1820;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.105em;border:1px solid #ebcc9e}
+.five form .f-primary{height:52px;margin:6px 0}
+.five .f-secondary{color:#f2d2ab;background:#e3bd8909;border:1px solid #e3bd8966;margin-top:14px}
+.five .f-quiet{color:#d2dbe2;margin-top:5px}
+.five .f-danger{color:#ffc5b5;background:#c16f5e25;border:1px solid #c16f5e70}
+.five .f-error{font-size:14px;line-height:1.5;color:#ffb7a5;margin:10px 0}
+.five .f-error:empty{display:none}
+.five .f-toggle{font-size:15px;text-align:center;color:var(--pale);padding:13px 0 25px}
+.five .f-toggle button{color:var(--gold);font-weight:600;min-height:32px;padding:0 3px}
+.f-alternates{display:flex;justify-content:space-evenly;align-items:center;gap:10px;border-top:1px solid var(--hair);padding-top:18px}
+.five .f-alternates button{display:flex;gap:9px;font-size:14px;align-items:center;justify-content:center;color:#e6eaee;min-height:44px}
+.f-alternates i{height:18px;width:1px;background:var(--hair)}
+.f-alternates svg{color:var(--gold)}
+.five.f-profile{position:fixed;top:max(24px,calc(env(safe-area-inset-top) + 12px));right:max(24px,env(safe-area-inset-right));border:1px solid #ddc29959;box-shadow:0 2px 15px #040c1426;z-index:91;border-radius:24px;display:flex;align-items:center;gap:10px;background:#0b1926ec;padding:6px 14px 6px 7px;color:var(--white);font:500 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:44px}
+.five.f-profile svg{color:var(--gold)}
+.five.f-profile.f-off svg{color:#ff9d84}
+.five.f-profile svg:first-child{margin-left:7px}
+.f-name{overflow:hidden;max-width:116px;white-space:nowrap;text-overflow:ellipsis}
+.f-avatar{display:grid;place-items:center;background:#e5c296;color:#0b1926;width:30px;height:30px;border-radius:100%;font-weight:700}
+html body.f-account #portal .p541-home-actions>#p54-resume{display:none!important}
+html body.f-account #portal .p541-home-actions>button.f-resume:not([hidden]){grid-column:1/-1;display:flex;gap:14px;align-items:center;justify-content:flex-start;min-height:58px;width:100%;text-align:left;background:#081725ed;border:1px solid #d5b38957;border-radius:9px;color:var(--gold);padding:9px 17px}
+.f-resume span{display:grid;min-width:0;flex:1;gap:3px}
+.f-resume span small{font-size:11px;font-weight:650;letter-spacing:.12em;text-transform:uppercase}
+.f-resume span b{font-size:15px;font-weight:550;line-height:1.2;letter-spacing:0;color:#f8f4ed;text-transform:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+dialog.f-dialog{position:fixed;inset:0;padding:0;max-width:100%;width:min(445px,calc(100vw - 32px));height:fit-content;max-height:90vh;max-height:90dvh;border-radius:17px;border:1px solid #887458aa;margin:auto;overflow:hidden;background:linear-gradient(155deg,#172a39,#0b1925 90%);box-shadow:0 20px 85px #0007}
+dialog.f-dialog.f-wide{width:min(570px,calc(100vw - 26px))}
+.f-dialog::backdrop{background:#020c16c7;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.f-sheet{display:flex;flex-direction:column;max-height:89dvh;color:var(--white);border:0;background:none;margin:0;padding:0}
+.f-sheet>header{display:flex;align-items:center;gap:13px;padding:23px 24px 21px;border-bottom:1px solid var(--hair);position:static;background:none;min-height:0;flex:none}
+.f-grow{min-width:0;flex:1}
+.five.f-dialog h2{font-size:30px;line-height:1.12;margin:6px 0 0;overflow-wrap:anywhere;letter-spacing:-.023em}
+.five .f-round{display:grid;place-items:center;border:1px solid var(--hair);width:39px;height:39px;color:var(--pale);border-radius:50%;flex:none}
+.f-body{padding:20px 24px 24px;overflow:auto;overscroll-behavior:contain;min-height:0}
+.five .f-note{font-size:16px;color:#d1dbe3;line-height:1.5;margin:0 0 20px}
+.five .f-foot{font-size:14px;color:var(--pale);margin-top:15px}
+.five .f-row,.f-device{width:100%;min-height:55px;display:flex;align-items:center;gap:15px;padding:13px 3px;border-bottom:1px solid var(--hair);text-align:left;color:#edf2f6;font-size:16px}
+.five .f-row:last-of-type{border-bottom:0}
+.f-device>div,.f-row>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.f-device>svg,.f-row>svg:first-child{color:var(--gold)}
+.f-row>svg:last-child{color:var(--muted)}
+.f-device small,.f-row small,.f-session span{display:block;font-size:14px;color:var(--pale);line-height:1.4;margin-top:4px}
+.f-device{border:1px solid var(--hair);border-radius:10px;background:#06132166;padding:15px;margin-bottom:8px}
+.f-device b{font-size:16px;font-weight:600}
+.five .f-mini{color:#ebc59b;width:auto;font-size:14px;padding:5px 3px;min-height:40px}
+.f-tabs{display:flex;gap:20px;border-bottom:1px solid var(--hair);margin:-8px 0 0}
+.five .f-tabs button{color:var(--pale);font-weight:500;font-size:15px;text-transform:capitalize;border-bottom:2px solid transparent;padding:9px 4px 11px}
+.five .f-tabs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.five .f-session{display:flex;align-items:stretch;gap:8px;background:transparent;border:none;border-bottom:1px solid var(--hair);padding:0;margin:0;box-shadow:none}
+.five .f-session button:first-child{flex:1;min-width:0;display:flex;align-items:center;text-align:left;gap:8px;padding:18px 0}
+.f-session button div{flex:1;overflow-wrap:anywhere}
+.f-session button small{font-size:13px;color:var(--gold)}
+.f-session button strong{display:block;font-size:18px;line-height:1.25;font-weight:600;margin-top:4px}
+.f-session button em{font-size:13px;color:#b6d8c8;font-weight:500;flex:none}
+.five button.f-more{min-width:35px;display:grid;place-items:center;color:var(--pale)}
+.f-blank{display:grid;justify-items:center;text-align:center;padding:32px 0 18px;gap:12px;color:var(--pale)}
+.five .f-viewcode{padding:12px;background:#081823;border:1px dashed #e5c4996b;border-radius:8px;text-align:center;font-size:21px;font-weight:600;letter-spacing:.16em;color:var(--gold);margin:0 0 10px;user-select:all}
+body.f-connected .p54-app-context{display:none!important}
+body.f-connected nav.p54-app-nav{display:flex!important;gap:8px;padding-top:max(5px,env(safe-area-inset-top))!important;padding-bottom:5px!important}
+button.five.f-sync,button.five.f-take{display:inline-flex!important;align-items:center;gap:7px;justify-content:center;min-height:36px;font:550 14px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;color:#e8ceaa;padding:4px 6px}
+button.five.f-sync{margin-left:auto}
+button.five.f-sync[data-warn=true]{color:#ffa992}
+button.five.f-take{background:var(--gold);color:var(--navy);padding:7px 13px;border-radius:7px}
+button.five.f-take[hidden]{display:none!important}
+.f-preview-link{width:100%;background:#091520;border:1px solid #435465;color:#f5f3ee;border-radius:6px;padding:12px;font-size:16px}
+@media(hover:hover){.five .f-primary:hover,.five button:hover,button.five:hover{filter:brightness(1.11)}.five .f-row:hover,.five .f-quiet:hover{color:var(--gold)}}
+@media(max-width:940px){.f-entry{grid-template-columns:49% 1fr}.f-right{padding:32px 26px}.f-sign .f-kicker{font-size:11px}}
+@media(max-width:720px) and (orientation:portrait),(max-width:560px){
+ .f-entry{display:flex;flex-direction:column;background:#091621}
+ .f-entry .f-photo{flex:1 0 auto;min-height:clamp(176px,34dvh,370px);background-position:center 37%;border:0;padding:max(22px,env(safe-area-inset-top)) 0 0}
+ .f-photo:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:36%;background:linear-gradient(transparent,#091621)}
+ .f-word{gap:6px}.f-word img{width:156px}.f-word span{font-size:9px}
+ .f-photo p{display:none}
+ .f-right{display:block;flex:none;padding:8px max(24px,6.6vw) max(19px,env(safe-area-inset-bottom));background:transparent}
+ .f-sign{margin:auto;max-width:455px}.f-sign form{margin-top:23px}
+ .five.f-entry h1{font-size:37px;margin:12px 0 6px}
+ .f-sign p.f-sub{font-size:15px}
+ .five label.f-field{margin-bottom:16px}
+ .five .f-field input{height:48px;margin-top:7px}.five form .f-primary{height:49px;margin-top:4px}
+ .five .f-toggle{padding:8px 0 14px}.five .f-alternates{padding-top:10px}
+}
+@media(max-width:760px){
+ .five.f-profile{right:14px;top:max(13px,env(safe-area-inset-top));gap:7px;padding:5px 8px 5px 5px}
+ .f-profile .f-name{display:none}.f-profile svg:first-child{margin-left:4px}
+ .five .f-alternates button{font-size:14px;gap:7px}.f-alternates{gap:6px}
+ .f-sheet>header{padding:20px 18px 17px;gap:10px}.f-body{padding:15px 18px 19px}
+ .five.f-dialog h2{font-size:26px}
+ .five .f-cap{font-size:11px}
+ .f-device{padding:13px;gap:12px}
+ .f-device small,.f-row small,.f-session span{font-size:13px}
+ body.f-connected .p54-app-nav .p54-back-label{display:none!important}
+ body.f-connected .p54-app-nav #p54-home-link{font-size:10px!important;letter-spacing:.06em!important}
+ body.f-connected nav.p54-app-nav{padding-left:12px!important;padding-right:10px!important;gap:5px}
+ button.five.f-sync,button.five.f-take{font-size:13px}
+ .five .f-session{gap:4px}.f-session button strong{font-size:16px}.f-session button em,.f-session button small{font-size:12px}
+}
+@media(max-width:380px){
+ .five .f-alternates button{font-size:13px}
+ .f-entry .f-photo{min-height:190px}
+ .five.f-entry h1{font-size:31px}.f-right{padding:8px 20px 16px}.f-sign form{margin-top:16px}
+ .f-session button:first-child{flex-wrap:wrap}.f-session button div{min-width:136px}
+}
+@media(max-height:660px) and (orientation:landscape){.f-right{padding:24px}.f-sign form{margin-top:16px}.five label.f-field{margin-bottom:12px}.five .f-toggle{padding:5px}.f-alternates{padding-top:6px}.five.f-entry h1{font-size:34px;margin:12px 0}}
+@media print{.five{display:none!important}}
+body.f-connected.p58-view-only [data-p5-passive]{pointer-events:none!important;cursor:default!important;opacity:1!important;-webkit-text-fill-color:currentColor!important;text-decoration:none!important;filter:none!important}
+body.f-connected.p58-view-only .p5-match-names .p5-person-label{text-decoration:none!important;border-bottom:none!important}

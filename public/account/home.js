@@ -53,7 +53,7 @@ function guestRecords(){
    const s=saved?.state;
    if(!a.storable(s,kind)||!a.kindOf(s))continue;
    const role=get(kind==='u'?'p58-cloud-link-unified':kind==='c'?'p58-cloud-link-club':'p58-cloud-link-v097-club');
-   if(role?.role==='viewer'&&role.localId===String(s._sessionId||[s.setup?.sessionName,s.setup?.gameDate||s.setup?.date||''].join('|')))continue;
+   if(role?.role==='viewer'&&role.localId===String(kind==='u'?(s._sessionId||(s.session||'')+'|'+(s.date||'')):((s.setup?.sessionName||'')+'|'+(s.setup?.gameDate||s.setup?.date||s.date||''))))continue;
    const copy={...s};delete copy.ui;delete copy.viewRound;const key=kind+'|'+JSON.stringify(copy);if(seen.has(key))continue;
    seen.add(key);const resultRef=kind==='u'&&s._sessionId?get('p5-unified-official-published-v2:'+s._sessionId):null;
    out.push({kind,data:s,importedAt:Number(saved.savedAt)||Date.now(),...(resultRef&&resultRef.id&&resultRef.token?{resultRef}: {})});
@@ -213,7 +213,7 @@ async function init(){
  window.P5PreviewLaunch=function(href){
   const u=new URL(href,location.href);
   if(a.profile&&u.searchParams.get('intent')==='new'){
-   u.searchParams.set('event',uuid());u.searchParams.set('account',a.profile.uid);
+   u.searchParams.set('intent','account-new');u.searchParams.set('event',uuid());u.searchParams.set('account',a.profile.uid);
   }
   return launch(u.href);
  };
@@ -227,7 +227,7 @@ async function init(){
  if(hash.has('watch')){
   try{await a.watch(hash.get('watch'));return}catch(e){history.replaceState(null,'',location.pathname);entry(false,e.message);return}
  }
- if(hash.has('join')){document.documentElement.classList.remove('f-pending');draw();return}
+ if(hash.has('join')||location.pathname.startsWith('/v/')){document.documentElement.classList.remove('f-pending');draw();return}
  if(!a.profile&&!localStorage.getItem(guestKey)){entry();return}
  try{
   const r=await api('me',{uid:null});a.setProfile(r.profile);

@@ -78,14 +78,14 @@ function safelySet(r){
  generation=r.stamp;current=r;
 }
 if(managed){
- const isNew=q.get('intent')==='new', stored=watching?get(viewerCache,sessionStorage):cached(id);
+ const isNew=['new','account-new'].includes(q.get('intent')), stored=watching?get(viewerCache,sessionStorage):cached(id);
  current=stored||{id,kind,rev:0,editing:!!profile,updated:Date.now()};
  generation=current.stamp;
  if((!watching&&(!profile||q.get('account')!==profile.uid))||(!stored&&!isNew)||kind!==current.kind||(!watching&&!/^[0-9a-f-]{36}$/i.test(id))){
    document.documentElement.style.visibility='hidden';location.replace('/');
  }
  if(isNew){
-  if(!stored)window.__P54_PREVIEW_QUERY=location.search;
+  if(!stored){const setup=new URLSearchParams(location.search);setup.set('intent','new');window.__P54_PREVIEW_QUERY='?'+setup.toString();}
   const u=new URL(location.href);u.searchParams.set('intent','resume');history.replaceState(null,'',u);
  }
 }

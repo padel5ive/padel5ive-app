@@ -59,6 +59,24 @@ function item(r){
  const d=r.data,s=d?.setup;
  return {...r,title:d?.session||s?.sessionName||r.title,mode:d?.mode||s?.competitionFormat||r.mode,date:d?.date||s?.gameDate||s?.date||r.date,time:d?.time||s?.gameTime||s?.time||r.time,stage:d?.stage||r.stage,past:d?(['champion','finished','completed','complete','final'].includes(d.stage)||!!d.finalized):r.past};
 }
+// History follows the tournament schedule, never the import/edit timestamp.
+function historyDay(value){
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value??'').trim());
+ if(!m)return -1;
+ const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),dt=new Date(Date.UTC(y,mo-1,d));
+ return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d?y*10000+mo*100+d:-1;
+}
+function historyTime(value){
+ const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(value??'').trim());
+ if(!m||Number(m[1])>23||Number(m[2])>59||Number(m[3]||0)>59)return -1;
+ return Number(m[1])*3600+Number(m[2])*60+Number(m[3]||0);
+}
+function historyOrder(a,b){
+ const ad=historyDay(a.date),bd=historyDay(b.date);
+ if(ad!==bd)return bd-ad;
+ if(ad>=0){const t=historyTime(b.time)-historyTime(a.time);if(t)return t}
+ return (Number(b.updated)||0)-(Number(a.updated)||0)||String(a.id??'').localeCompare(String(b.id??''));
+}
 const backup=(d,name='Session')=>{
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
  link.download='PADEL5IVE_'+name.replace(/[^\w_-]/g,'_')+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
@@ -138,6 +156,6 @@ const row=(a,i,t,sub='',end='next')=>'<button class="f-row" type="button" data-f
 const btn=(a,t,cls='primary')=>'<button type="button" class="f-action f-'+cls+'" data-f="'+a+'">'+esc(t)+'</button>';
 const pass=(field,label,old=true)=>'<label class="f-field">'+esc(label)+'<span><input name="'+field+'" type="password" required minlength="10" maxlength="128" autocomplete="'+(old?'current':'new')+'-password" placeholder="'+(old?'Enter password':'At least 10 characters')+'"><button type="button" data-f="eye" aria-label="Show password">'+icon('eye',19)+'</button></span></label>';
 window.addEventListener('storage',ev=>{if(ev.key===identityKey&&get(identityKey)?.uid!==pageUID)location.replace('/')});
-window.P5Account={get profile(){return profile},get current(){return current},slot,home,deviceName,setProfile,base,prefix,api,kind,kindOf,keys,archiveKeys,routes,go,id,watching,watch,managed,get,cache,cached,recKey,records,disk,storable,item,backup,uuid,esc,icon,create,panel,close,row,btn,pass,eye,
+window.P5Account={get profile(){return profile},get current(){return current},slot,home,deviceName,setProfile,base,prefix,api,kind,kindOf,keys,archiveKeys,routes,go,id,watching,watch,managed,get,cache,cached,recKey,records,disk,storable,item,historyOrder,backup,uuid,esc,icon,create,panel,close,row,btn,pass,eye,
  update:safelySet,bind(write,fault){onWrite=write;onFault=fault;booting=false}};
 })();

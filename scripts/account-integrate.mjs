@@ -14,6 +14,7 @@ for(const page of ['index.html','modes/unified/index.html','modes/club-match/ind
  if(home){
   h=once(h,"const prior=which==='club'?activeV097():activeUnified();","const prior=window.P5Account.profile?null:(which==='club'?activeV097():activeUnified());");
  
+  h=h.replace(/src="\/phase57\/home-session-history\.js(?:\?[^"]*)?"/,'src="/phase57/home-session-history.js?v=2"');
   const logo=h.match(/<img class="wordmark" src="data:image\/png;base64,([^"]+)/)[1];
   write('account/wordmark.png',Buffer.from(logo,'base64'));
  }else{
@@ -27,8 +28,8 @@ for(const page of ['index.html','modes/unified/index.html','modes/club-match/ind
    h=once(h,'function save(){if(viewOnly)return;', "window.addEventListener('p5-remote',()=>{state=load();shareId=state.publicShareId||null;render()});\nfunction save(){if(viewOnly)return;");
   }
  }
- h=once(h,'<head>','<head><script src="/account/core.js?v=1"></script>');
- h=once(h,'</head>','<link rel="stylesheet" href="/account/account.css?v=1"><script defer src="/account/'+(home?'home':'match')+'.js?v=1"></script></head>');
+ h=once(h,'<head>','<head><script src="/account/core.js?v=2"></script>');
+ h=once(h,'</head>','<link rel="stylesheet" href="/account/account.css?v=2"><script defer src="/account/'+(home?'home':'match')+'.js?v=2"></script></head>');
  // Keep production PWA registration untouched.
 
  write(page,h);
@@ -66,8 +67,9 @@ viewer=viewer.replace("const desired=cloud?.waiting?", "const desired=window.P5A
 write('phase5814/view-only-v5814.js',viewer);
 write('pwa/header-compact-v5605.js',read('pwa/header-compact-v5605.js').replace("const enhance = () => {","const enhance = () => { if(window.P5Account?.managed)return;"));
 let sw=read('sw.js');
-sw=sw.replace(/const VERSION = '[^']+';/,"const VERSION = 'p5-pwa-account-v1';")
- .replace("  '/pwa/icons/apple-touch-icon.png'","  '/account/core.js?v=1', '/account/home.js?v=1', '/account/match.js?v=1', '/account/account.css?v=1',\n  '/pwa/icons/apple-touch-icon.png'")
+sw=sw.replace(/const VERSION = '[^']+';/,"const VERSION = 'p5-pwa-account-v2';")
+ .replace("'/phase57/home-session-history.js'","'/phase57/home-session-history.js?v=2'")
+ .replace("  '/pwa/icons/apple-touch-icon.png'","  '/account/core.js?v=2', '/account/home.js?v=2', '/account/match.js?v=2', '/account/account.css?v=2',\n  '/pwa/icons/apple-touch-icon.png'")
  .replace("'/modes/club-match/', '/modes/club-match/index.html'","'/modes/club-match/', '/modes/club-match/index.html', '/modes/club-match/v097/', '/modes/club-match/v097/index.html'")
  .replace("asset.startsWith('/assets/') || asset.startsWith('/pwa/')","asset.startsWith('/assets/') || asset.startsWith('/account/') || asset.startsWith('/pwa/')")
  .replace("networkFirst(req, asset, CACHE_ASSETS, false)","networkFirst(req, asset+url.search, CACHE_ASSETS, false)");

@@ -187,7 +187,7 @@ async function doImport(items){
 }
 async function historyPanel(){
  await refresh();if(!a.profile)return;
- const filtered=sessions.filter(x=>filter==='all'||(filter==='past'?x.past:!x.past));
+ const filtered=sessions.filter(x=>filter==='all'||(filter==='past'?x.past:!x.past)).sort(a.historyOrder);
  const nav='<div class="f-tabs">'+['all','active','past'].map(t=>'<button aria-pressed="'+(filter===t)+'" data-f="'+t+'">'+t+'</button>').join('')+'</div>';
  const actions={import:imports,all:()=>select('all'),active:()=>select('active'),past:()=>select('past')};
  function select(t){filter=t;return historyPanel()}

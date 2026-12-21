@@ -16,7 +16,7 @@ function all(){
  for(const [kind,key,check] of [['u',K.ul,validU],['c',K.cl,validC]]){
   const x=get(key);if(Array.isArray(x))for(const v of x)if(v?.id&&check(v.state))out.push({kind,live:false,id:v.id,s:v.state,at:+v.savedAt||0});
  }
- const seen=new Set();return out.filter(x=>{const id=x.kind+':'+(x.s._sessionId||x.id);if(seen.has(id))return false;seen.add(id);return true}).sort((a,b)=>b.at-a.at);
+ const seen=new Set();return out.filter(x=>{const id=x.kind+':'+(x.s._sessionId||x.id);if(seen.has(id))return false;seen.add(id);return true}).sort((a,b)=>window.P5Account?.historyOrder?window.P5Account.historyOrder({date:gameDate(a),time:gameTime(a),updated:a.at,id:a.kind+':'+a.id},{date:gameDate(b),time:gameTime(b),updated:b.at,id:b.kind+':'+b.id}):b.at-a.at);
 }
 const title=x=>String(x.kind==='c'?x.s.setup.sessionName:x.s.session).slice(0,85);
 const label=x=>x.kind==='c'?'TEAM SHOWDOWN':MODES[x.s.mode]||'AMERICANO / MEXICANO';
